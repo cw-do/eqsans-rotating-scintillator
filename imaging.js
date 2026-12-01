@@ -118,6 +118,7 @@ export function budget(p, phi, dl = 0.002) {
     refLo: rlo, refHi: rlo + g.frameDet,
     refQMin: qOf(p.beamstopR, rlo + g.frameDet), refQMax: qOf(p.detHalf * Math.SQRT2, rlo),
     flux: sum, ref,
+    frameUsed: width('clean') / g.frameDet,                                 // share of one detector frame (the normal chopper setting) left clean
     sansKept: sum.clean / ref,                                              // clean SANS flux against the reference band
     imgShare: sum.img / sum.band,                                           // share of the chopper band's neutrons stopped for imaging
     leakRatio: sum.clean > 0 ? sum.leak / sum.clean : 0,                    // leaked short neutrons per clean SANS neutron

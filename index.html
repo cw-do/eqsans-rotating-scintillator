@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>EQ-SANS with an imaging disc</title>
     <meta name="description" content="EQ-SANS 3D model with a rotating-scintillator imaging disc behind the sample: which wavelengths go to imaging and which stay for SANS." />
-    <link rel="stylesheet" href="eqsans.css?v=43" />
+    <link rel="stylesheet" href="eqsans.css?v=44" />
     <script type="importmap">
       {
         "imports": {
@@ -70,6 +70,7 @@
         <button type="button" data-where="long">Long end</button>
         <button type="button" data-where="custom">Custom</button>
       </div>
+      <p class="hint" id="img-where-hint"></p>
       <label id="img-start-row" hidden>Imaging starts at <output id="img-start-out">3.00 Å</output>
         <input id="img-start" type="range" min="1" max="12" step="0.05" value="3" />
       </label>
@@ -89,7 +90,7 @@
         <input id="img-a18" type="range" min="5" max="95" step="5" value="30" />
       </label>
       <label class="check"><input id="img-backstop" type="checkbox" /> Absorber sector behind the mirror, turning with the disc</label>
-      <label>Compare with a plain frame from <output id="img-ref-out">2.5 Å</output>
+      <label>Compare with a normal frame from <output id="img-ref-out">2.5 Å</output>
         <input id="img-ref" type="range" min="1" max="6" step="0.1" value="2.5" />
       </label>
       <button id="img-look" type="button">Look at the disc</button>
@@ -172,7 +173,7 @@
     </footer>
 
     <div id="loader"><div class="ring"></div><p>Assembling the beamline…</p></div>
-    <script type="module" src="main.js?v=67"></script>
+    <script type="module" src="main.js?v=69"></script>
     <script>
       // page-open counter (every load +1) on CounterAPI, public counter, no key in the page. Only the github.io copy counts.
       // Cloudflare caches these GETs for 4 h, so every call carries a unique ?t= or a reload is not counted.

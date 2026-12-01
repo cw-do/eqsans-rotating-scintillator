@@ -10,7 +10,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 // This copy adds a rotating-scintillator imaging disc behind the sample (after F. Funama's detector concept) and
 // drops the SNS site view. The wavelength bookkeeping is in imaging.js, in real units.
-import { DEFAULTS as IMG_DEF, geometry as imgGeometry, coverage as imgCoverage, absorb as imgAbsorb, budget as imgBudget, place as imgPlace, spare as imgSpare, spectrum as imgSpectrum } from './imaging.js?v=1';
+import { DEFAULTS as IMG_DEF, geometry as imgGeometry, coverage as imgCoverage, absorb as imgAbsorb, budget as imgBudget, place as imgPlace, spare as imgSpare, spectrum as imgSpectrum } from './imaging.js?v=2';
 import { SPEC } from './spectrum.js?v=1';
 
 const $ = (id) => document.getElementById(id);
@@ -1254,7 +1254,7 @@ function drawStrip() {
     c.beginPath(); c.moveTo(X(a), y + 6); c.lineTo(X(a), y); c.lineTo(X(e), y); c.lineTo(X(e), y + 6); c.stroke(); c.setLineDash([]);
     c.textAlign = 'left'; if (label) c.fillText(label, Math.min(X(a), W - R - c.measureText(label).width), y - 15);
   };
-  bracket(b.refLo, b.refHi, 30, 'rgba(214,232,242,0.6)', `plain SANS frame ${f2(b.refLo)}–${f2(b.refHi)} Å`, true);
+  bracket(b.refLo, b.refHi, 30, 'rgba(214,232,242,0.6)', `normal SANS frame ${f2(b.refLo)}–${f2(b.refHi)} Å`, true);
   bracket(b.lo, b.hi, 70, '#eef6fa', `choppers pass ${f2(b.lo)}–${f2(b.hi)} Å`, false);
 }
 const span = (cls) => imgB.segs.filter((s) => s[0] === cls).map((s) => `${f2(s[1])}–${f2(s[2])}`).join(', ');
@@ -1264,8 +1264,11 @@ function writeReadout() {
   if (b.width.img > 0.005) row('Imaging', `${span('img')} Å`, `${(b.imgShare * 100).toFixed(1)} % of the neutrons the choppers pass are stopped in the scintillator`, 'k-img');
   else row('Imaging', IMG.on ? 'no full-field band' : 'scintillator parked', IMG.on ? 'the sector never covers the whole beam inside the band' : '', 'k-img');
   if (b.width.clean > 0.005) {
-    row('Clean SANS', `${span('clean')} Å`, `Q ${b.qMin.toFixed(4)}–${b.qMax.toFixed(2)} Å⁻¹ · plain frame: ${b.refQMin.toFixed(4)}–${b.refQMax.toFixed(2)}`, 'k-sans');
-    row('SANS neutrons kept', `${(b.sansKept * 100).toFixed(0)} %`, `of the plain frame from ${IMG.refLam0.toFixed(1)} Å`, 'k-sans');
+    // against the normal chopper setting, which fills exactly one detector frame with usable wavelengths
+    const used = Math.min(1, b.frameUsed), lostA = g.frameDet - b.width.clean;
+    row('Clean SANS', `${span('clean')} Å<em>${(used * 100).toFixed(0)} % of the frame${lostA > 0.005 ? `, ${(100 - used * 100).toFixed(0)} % lost` : ''}</em>`,
+      `${f2(b.width.clean)} of the ${f2(g.frameDet)} Å a normal chopper setting fills at ${SDD.toFixed(1)} m. Q ${b.qMin.toFixed(4)}–${b.qMax.toFixed(2)} Å⁻¹ (normally ${b.refQMin.toFixed(4)}–${b.refQMax.toFixed(2)})`, 'k-sans');
+    row('SANS neutrons kept', `${(b.sansKept * 100).toFixed(0)} %`, `of the neutrons in a normal frame from ${IMG.refLam0.toFixed(1)} Å`, 'k-sans');
   } else row('Clean SANS', 'none', 'every wavelength is shadowed or overlapped', 'k-sans');
   if (IMG.on) row('Edge sweep', `${f2(b.width.shadow)} Å lost`, `the sector edge takes ${f2(g.sweepCone)} Å to cross the ${(g.wCone * 1e3).toFixed(0)} mm of beam and scattering at the disc`);
   if (b.width.overlap > 0.005) row('Frame overlap', `${f2(b.width.overlap)} Å unusable`, 'two wavelengths of the band reach the detector together; narrow the band or let the scintillator take more', 'k-warn');
@@ -1295,6 +1298,13 @@ function syncImgUi() {
   $('img-w-out').textContent = f2(IMG.w) + ' Å'; $('img-start-out').textContent = f2(IMG.start) + ' Å';
   $('img-rb-out').textContent = (IMG.rB * 1e3).toFixed(0) + ' mm'; $('img-d-out').textContent = (IMG.dImg * 1e3).toFixed(0) + ' mm';
   $('img-a18-out').textContent = (IMG.a18 * 100).toFixed(0) + ' %'; $('img-ref-out').textContent = IMG.refLam0.toFixed(1) + ' Å';
+  const E = Math.max(0, imgG.band - imgG.frameDet);
+  $('img-where-hint').textContent = {
+    spare: `Imaging gets exactly the ${f2(E)} Å the choppers pass beyond one detector frame, at the short end. Its width is set for you, and SANS keeps almost a whole frame.`,
+    short: `Imaging gets the first ${f2(IMG.w)} Å of the band, the fastest neutrons. You choose the width. ${IMG.extended ? `Less than the spare ${f2(E)} Å leaves frame overlap; more takes it from SANS.` : 'With one detector frame, all of it comes out of the SANS band, from its high-Q side.'}`,
+    long: `Imaging gets the last ${f2(IMG.w)} Å of the band, the slowest neutrons. SANS keeps the short wavelengths and gives up its lowest Q. Few neutrons there, but the scintillator stops more of them.`,
+    custom: 'You place the imaging band anywhere and set its width, for example on a Bragg edge. In the middle of the band it cuts SANS into two pieces and costs two edge sweeps.',
+  }[IMG.where];
   $('img-band').querySelector('[data-ext="1"]').textContent = `Widest (${f2(Math.min(imgG.frameDisc, imgG.chopMax))} Å)`;
   $('img-band').querySelector('[data-ext="0"]').textContent = `One detector frame (${f2(imgG.frameDet)} Å)`;
 }
