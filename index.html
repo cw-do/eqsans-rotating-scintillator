@@ -57,8 +57,8 @@
       </div>
       <p class="cap">Chopper band</p>
       <div class="seg" id="img-band" role="group" aria-label="Chopper band width">
-        <button type="button" data-ext="0">One detector frame</button>
-        <button type="button" data-ext="1" class="on">Widest</button>
+        <button type="button" data-ext="0" title="The normal chopper setting. Whatever passes through the scintillator arrives in its own time slot and is cut from the SANS data, so no assumption about the scintillator is needed.">One detector frame</button>
+        <button type="button" data-ext="1" class="on" title="Assumes the scintillator blocks the neutrons in its band. What it lets through reaches the detector together with the longest wavelengths. If it does not block them, add the absorber sector or use one detector frame.">Widest</button>
       </div>
       <label id="lmin-row">Band starts at → band <output id="lmin-out">2.5 – 6.2 Å</output>
         <input id="lmin" type="range" min="1" max="12" step="0.02" value="1.74" />
