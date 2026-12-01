@@ -168,10 +168,30 @@
         <b>Feasibility sketch</b>
         <span class="d-inst">not a design.<i> Disc, mirror and camera are drawn from a concept; wavelength bookkeeping uses ideal choppers and the measured BL-6 spectrum.</i></span>
       </p>
-      <p class="credit"><span class="ver">v0.1</span> Created by Changwoo Do with Fable 5.2 · detector concept by Fumiaki Funama</p>
+      <p class="credit"><span class="ver">v0.1</span> Created by Changwoo Do with Fable 5.2 · detector concept by Fumiaki Funama<span id="visits"></span></p>
     </footer>
 
     <div id="loader"><div class="ring"></div><p>Assembling the beamline…</p></div>
     <script type="module" src="main.js?v=67"></script>
+    <script>
+      // page-open counter (every load +1) on CounterAPI, public counter, no key in the page. Only the github.io copy counts.
+      // Cloudflare caches these GETs for 4 h, so every call carries a unique ?t= or a reload is not counted.
+      // /up answers with a buffered (stale) value, so read the total from /stats afterwards; meanwhile show the last
+      // number this browser saw. Until the counter exists the calls fail quietly and nothing is shown.
+      (() => {
+        const el = document.getElementById('visits'), KEY = 'eqsans-rotating-scintillator-views';
+        const C = 'https://api.counterapi.dev/v2/changwoo-dolabs/eqsans-rotating-scintillator';
+        const show = n => { el.textContent = ' · ' + Number(n).toLocaleString('en-US') + ' views'; };
+        try { const last = localStorage.getItem(KEY); if (last) show(+last + 1); } catch (e) {}
+        if (!/github\.io$/.test(location.hostname)) return;
+        const t = () => '?t=' + Date.now() + Math.random().toString(36).slice(2, 7);
+        let mine = 0; try { mine = +(localStorage.getItem(KEY) || 0) + 1; } catch (e) {}
+        fetch(C + '/up' + t(), { cache: 'no-store' })
+          .then(() => fetch(C + '/stats' + t(), { cache: 'no-store' }))
+          .then(r => r.ok ? r.json() : null)
+          .then(d => { const n = Math.max(d && d.data && d.data.up_count || 0, mine); if (d && d.data) { show(n); try { localStorage.setItem(KEY, n); } catch (e) {} } })
+          .catch(() => {});
+      })();
+    </script>
   </body>
 </html>
